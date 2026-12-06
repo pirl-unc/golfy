@@ -14,12 +14,12 @@ from __future__ import annotations
 
 
 from collections import defaultdict
-from typing import Iterable, Mapping
+from typing import Mapping
 
-from .types import Peptide
+from .types import Peptide, PeptidePairList
 
 
-def pairs_to_dict(peptide_pairs: Iterable[Peptide]):
+def pairs_to_dict(peptide_pairs: PeptidePairList) -> dict[Peptide, set[Peptide]]:
     peptide_to_set_dict = defaultdict(set)
 
     for p1, p2 in peptide_pairs:
@@ -47,7 +47,7 @@ def peptide_to_transitive_neighbors(
 
 def transitive_closure(
     peptide_to_neighbors: Mapping[Peptide, set[Peptide]]
-) -> Mapping[Peptide, set[Peptide]]:
+) -> dict[Peptide, set[Peptide]]:
     return {
         peptide: peptide_to_transitive_neighbors(peptide, peptide_to_neighbors)
         for peptide in peptide_to_neighbors

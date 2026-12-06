@@ -13,14 +13,14 @@
 from __future__ import annotations
 
 import math
-from typing import Optional
+from typing import Iterator, Optional
 
 
 from .design import Design, Spec
 from .evaluation import evaluate_design, EvaluationResult
 from .initialization import init
 from .optimization import optimize
-from .types import Replicate, PeptidePairList
+from .types import InitStrategy, Replicate, PeptidePairList
 from .validity import count_violations
 
 
@@ -67,17 +67,7 @@ def find_best_design(
     verbose
         If True, then print out information about the solution as it is being constructed
     """
-    shared_kwargs = dict(
-        num_peptides=num_peptides,
-        max_peptides_per_pool=max_peptides_per_pool,
-        num_replicates=num_replicates,
-        num_pools_per_replicate=num_pools_per_replicate,
-        invalid_neighbors=invalid_neighbors,
-        preferred_neighbors=preferred_neighbors,
-        allow_extra_pools=allow_extra_pools,
-        verbose=verbose,
-    )
-
+    init_strategies: list[InitStrategy]
     if len(preferred_neighbors) > 0:
         if allow_extra_pools:
             # these are the two methods which can group
@@ -98,12 +88,22 @@ def find_best_design(
         init_strategies = ["greedy", "random"]
 
     designs = {
-        strategy: init(strategy=strategy, **shared_kwargs)
+        strategy: init(
+            strategy=strategy,
+            num_peptides=num_peptides,
+            max_peptides_per_pool=max_peptides_per_pool,
+            num_replicates=num_replicates,
+            num_pools_per_replicate=num_pools_per_replicate,
+            invalid_neighbors=invalid_neighbors,
+            preferred_neighbors=preferred_neighbors,
+            allow_extra_pools=allow_extra_pools,
+            verbose=verbose,
+        )
         for strategy in init_strategies
     }
-    best_design = None
-    best_violations = None
-    best_num_pools = None
+    best_design: Optional[Design] = None
+    best_violations: Optional[int] = None
+    best_num_pools: Optional[int] = None
 
     for strategy, s in designs.items():
         if verbose:
@@ -121,6 +121,8 @@ def find_best_design(
             )
         if (
             best_design is None
+            or best_violations is None
+            or best_num_pools is None
             or (violations < best_violations)
             or (violations == best_violations and num_pools < best_num_pools)
         ):
@@ -129,6 +131,7 @@ def find_best_design(
             best_num_pools = num_pools
             if verbose:
                 print("^^ new best solution")
+    assert best_design is not None
     return best_design
 
 
@@ -140,15 +143,18 @@ def generate_candidate_specs_for_pool_budget(
     min_max_peptides_per_pool: int = 2,
     max_max_peptides_per_pool: Optional[int] = None,
     allow_extra_pools: Optional[bool] = None,
-) -> list[Spec]:
+) -> Iterator[Spec]:
     """
     Generator of candidate configurations from which we might want to try
     to make Designs that fit into the given pool budget.
     """
+    allow_extra_pools_values: list[bool]
     if allow_extra_pools is None:
-        allow_extra_pools = [True, False]
+        allow_extra_pools_values = [True, False]
     elif type(allow_extra_pools) is bool:
-        allow_extra_pools = [allow_extra_pools]
+        allow_extra_pools_values = [allow_extra_pools]
+    else:
+        allow_extra_pools_values = list(allow_extra_pools)
 
     if max_max_peptides_per_pool is None:
         max_max_peptides_per_pool = max(3, num_peptides // 5)
@@ -174,7 +180,7 @@ def generate_candidate_specs_for_pool_budget(
                 # not enough pools to fit all peptides with given number of replicates
                 continue
 
-            for curr_allow_extra_pools in allow_extra_pools:
+            for curr_allow_extra_pools in allow_extra_pools_values:
                 yield Spec(
                     num_peptides=num_peptides,
                     max_peptides_per_pool=max_peptides_per_pool,
@@ -217,19 +223,15 @@ def score_designs_for_pool_budget(
     )
     print("Generated %d candidate specs" % (len(specs),))
 
-    shared_kwargs = dict(
-        num_peptides=num_peptides,
-        invalid_neighbors=invalid_neighbors,
-        preferred_neighbors=preferred_neighbors,
-        verbose=verbose,
-    )
-
     for spec in specs:
         s = find_best_design(
+            num_peptides=num_peptides,
             max_peptides_per_pool=spec.max_peptides_per_pool,
             num_replicates=spec.num_replicates,
+            invalid_neighbors=invalid_neighbors,
+            preferred_neighbors=preferred_neighbors,
             allow_extra_pools=spec.allow_extra_pools,
-            **shared_kwargs,
+            verbose=verbose,
         )
         num_pools = s.num_pools()
         if min_pools is not None and num_pools < min_pools:

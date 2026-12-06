@@ -84,9 +84,9 @@ def evaluate_design(
             rs.append(recall)
             f1s.append(f1)
     return EvaluationResult(
-        precision=np.mean(ps),
-        recall=np.mean(rs),
-        f1=np.mean(f1s),
+        precision=float(np.mean(ps)),
+        recall=float(np.mean(rs)),
+        f1=float(np.mean(f1s)),
         num_pools=s.num_pools(),
         num_violations=count_violations(
             s, error_on_duplicate=False, error_on_extra=False, error_on_missing=False

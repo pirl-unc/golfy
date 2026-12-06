@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass
-from typing import Iterable, Mapping
+from typing import Mapping
 
 import numpy as np
 
@@ -49,7 +49,7 @@ class Spec:
 
 @dataclass
 class Design(Spec):
-    assignments: Mapping[Replicate, Mapping[Pool, Iterable[Peptide]]]
+    assignments: dict[Replicate, dict[Pool, np.ndarray]]
 
     def to_spec(self) -> Spec:
         return Spec(
@@ -106,7 +106,7 @@ class Design(Spec):
         """
         replicate = self.assignments[replicate_idx]
         num_pools = len(replicate)
-        replicate[num_pools] = np.array([])
+        replicate[num_pools] = np.array([], dtype=int)
 
     def remove_empty_pools(self):
         """

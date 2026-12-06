@@ -29,8 +29,8 @@ def _split_peptides_by_hits(
     if hit_peptides is None:
         all_peptides = np.arange(num_peptides)
         np.random.shuffle(all_peptides)
-        hit_peptides = set(all_peptides[:num_hits])
-        not_hit_peptides = set(all_peptides[num_hits:])
+        hit_peptides = {int(p) for p in all_peptides[:num_hits]}
+        not_hit_peptides = {int(p) for p in all_peptides[num_hits:]}
         if verbose:
             print("Hits: %s" % (hit_peptides,))
     else:
