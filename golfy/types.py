@@ -12,12 +12,13 @@
 
 from __future__ import annotations
 
-from typing import Iterable, Mapping
+from typing import Collection, Literal, Mapping
 
 Replicate = int
 Peptide = int
 Pool = int
-SwapCandidateList = Iterable[tuple[Replicate, Pool, Peptide]]
+InitStrategy = Literal["greedy", "random", "valid", "singleton", "repeat"]
+SwapCandidateList = list[tuple[Replicate, Pool, Peptide]]
 ReplicateToNeighborDict = Mapping[Replicate, Mapping[Peptide, set[Peptide]]]
-PeptidePairList = Iterable[tuple[Peptide, Peptide]]
+PeptidePairList = Collection[tuple[Peptide, Peptide]]
 SpotCounts = Mapping[Replicate, Mapping[Pool, int]]

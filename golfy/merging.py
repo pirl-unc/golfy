@@ -144,7 +144,7 @@ def merge_small_pools(s: Design, verbose: bool = False) -> int:
                             % (pool_idx_1, pool_idx_2, i + 1)
                         )
                     pool_to_peptides[pool_idx_1] = np.array(combined_peptides)
-                    pool_to_peptides[pool_idx_2] = np.array([])
+                    pool_to_peptides[pool_idx_2] = np.array([], dtype=int)
                     merged.update([pool_idx_1, pool_idx_2])
                     for p in combined_peptides:
                         other_peptides = {p for p in combined_peptides if p != peptide}

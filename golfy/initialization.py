@@ -500,7 +500,7 @@ def init(
             "Using '%s' initialization strategy, pools per replicate: %s"
             % (strategy, num_pools_per_replicate)
         )
-    kwargs = dict(
+    s = fn(
         num_peptides=num_peptides,
         max_peptides_per_pool=max_peptides_per_pool,
         num_replicates=num_replicates,
@@ -510,7 +510,6 @@ def init(
         allow_extra_pools=allow_extra_pools,
         verbose=verbose,
     )
-    s = fn(**kwargs)
     violations = count_violations(s)
     if verbose:
         print("Generated solution with %d initial violations" % (violations))

@@ -15,6 +15,7 @@ from __future__ import annotations
 from collections import defaultdict
 import random
 import time
+from typing import Literal, overload
 
 import numpy as np
 
@@ -52,7 +53,7 @@ def find_violating_peptides(
 
 def _groupby_replicate(
     swap_candidates: SwapCandidateList,
-) -> dict[Replicate, tuple[Pool, Peptide]]:
+) -> dict[Replicate, list[tuple[Pool, Peptide]]]:
     result = defaultdict(list)
     for replicate_idx, pool_idx, peptide in swap_candidates:
         result[replicate_idx].append((pool_idx, peptide))
@@ -194,13 +195,44 @@ def improve_solution(s: Design, verbose: bool = False):
                     swapped_peptides.add(peptide_b)
 
 
+@overload
+def optimize(
+    s: Design,
+    max_iters: int = 2000,
+    verbose: bool = False,
+    allow_extra_pools: bool = True,
+    return_history: Literal[False] = False,
+) -> bool: ...
+
+
+@overload
+def optimize(
+    s: Design,
+    max_iters: int = 2000,
+    verbose: bool = False,
+    allow_extra_pools: bool = True,
+    *,
+    return_history: Literal[True],
+) -> tuple[bool, np.ndarray]: ...
+
+
+@overload
+def optimize(
+    s: Design,
+    max_iters: int,
+    verbose: bool,
+    allow_extra_pools: bool,
+    return_history: Literal[True],
+) -> tuple[bool, np.ndarray]: ...
+
+
 def optimize(
     s: Design,
     max_iters: int = 2000,
     verbose: bool = False,
     allow_extra_pools: bool = True,
     return_history: bool = False,
-) -> bool:
+) -> bool | tuple[bool, np.ndarray]:
     """
     Iteratively update solution by randomly swapping a violating peptide with a random other peptide
 

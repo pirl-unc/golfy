@@ -33,6 +33,13 @@ packages = ["golfy"]
 [project.urls]
 "Homepage" = "https://github.com/pirl-unc/golfy"
 "Bug Tracker" = "https://github.com/pirl-unc/golfy"
+
+[dependency-groups]
+lint = [
+    "ruff",
+    "ty>=1.1,<2",
+]
+
 [tool.ruff.lint]
 select = ["E", "F"]
 ignore = ["F821", "E501", "F841", "E731", "E741", "E722", "E721"]
@@ -40,3 +47,13 @@ ignore = ["F821", "E501", "F841", "E731", "E741", "E722", "E721"]
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
 "test*/*" = ["F401"]
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+include = ["golfy"]
+
+[tool.ty.rules]
+unused-ignore-comment = "error"
+unused-type-ignore-comment = "error"

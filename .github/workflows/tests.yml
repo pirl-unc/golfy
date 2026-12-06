@@ -25,9 +25,9 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pytest pytest-cov ruff
+          python -m pip install pytest pytest-cov ruff "ty>=1.1,<2"
           pip install -e .
-      - name: Lint with ruff
+      - name: Lint with ruff and ty
         run: ./lint.sh
       - name: Run unit tests
         run: ./test.sh
