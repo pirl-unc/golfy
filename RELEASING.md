@@ -1,9 +1,32 @@
-# Releasing MHCnames
+# Releasing Golfy
 
-This document explains what do once your [Pull Request](https://www.atlassian.com/git/tutorials/making-a-pull-request/) has been reviewed and all final changes applied. Now you're ready merge your branch into master and release it to the world:
+## Prepare the PR
 
-1. Bump the [version](http://semver.org/) on pyproject.toml as part of the PR you want to release.
-2. Merge your branch into master.
-3. Be sure to have the following tools installed: `build`, `twine`, and `conda-build`
-4. Run `deploy.sh` 
+Branch from `main`. Bump `__version__` in `golfy/__init__.py`, including for a
+documentation-only PR. Setuptools reads `golfy.__version__` dynamically. Compare
+with the latest `main` and PyPI before merging so two PRs do not reuse a version.
 
+In a fresh checkout with Python 3.11 or newer, match the CI setup and check both
+distributions before merge.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e . pytest pytest-cov ruff 'ty>=1.1,<2' build twine
+./lint.sh
+./test.sh
+python -m build
+python -m twine check dist/*
+```
+
+## Publish after merge
+
+Wait for green CI and merge the PR. From a clean checkout of the merged `main`,
+activate the release environment, refresh the editable install and check the
+version against the PR. Run `./deploy.sh` without arguments. It runs lint and
+tests, updates build and Twine in the active environment, recreates `dist/`,
+builds the source distribution and wheel and uploads them to PyPI.
+
+Confirm the release with `python -m pip index versions golfy` and check that the
+[PyPI release](https://pypi.org/project/golfy/#files) lists both files. If an upload
+is interrupted, check which files reached PyPI before attempting another upload.
